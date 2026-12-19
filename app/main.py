@@ -382,7 +382,7 @@ def _get_dashboard_payload(user_id: int) -> dict[str, Any]:
             LEFT JOIN menu_items m ON m.cafe_id = c.id AND m.is_available = 1
             WHERE s.user_id = ?
             GROUP BY c.id
-            ORDER BY s.id DESC
+            ORDER BY MAX(s.id) DESC
             """,
             (user_id,),
         ).fetchall()
