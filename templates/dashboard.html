@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;">
+    <div>
+      <span class="eyebrow">{{ user.department }}</span>
+      <h1>Welcome, {{ user.full_name }}</h1>
+      <p>Track your previous AI meal plans, favourite dishes, saved campus cafes, and PKR budget savings.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <form id="default-budget-form" style="display:flex; align-items:center; gap:8px; background:var(--brand-white); padding:6px 10px; border-radius:999px; border:1px solid var(--border-subtle);">
+        <label for="dash-default-budget" style="font-size:0.8rem; font-weight:600; color:var(--brand-brown-muted); white-space:nowrap;">Default Budget (Rs.):</label>
+        <input type="number" id="dash-default-budget" value="{{ user.default_budget }}" min="50" max="50000" class="tabular-nums" style="width:84px; border:1px solid var(--border-subtle); border-radius:999px; padding:4px 10px; font-size:0.85rem; font-weight:700; color:var(--brand-brown);" />
+        <button type="submit" class="btn btn-secondary btn-sm" style="padding:5px 12px;">Save</button>
+      </form>
+      <a href="/find-food" class="btn btn-primary">New AI Recommendation</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:32px;">
+  <div class="container">
+    <!-- Budget History Summary -->
+    <div class="budget-summary-grid">
+      <div class="summary-stat">
+        <span>AI Plans Generated</span>
+        <strong class="tabular-nums">{{ dashboard.stats.plans_count }}</strong>
+      </div>
+      <div class="summary-stat">
+        <span>Total Budget Planned</span>
+        <strong class="tabular-nums">Rs. {{ "{:,}".format(dashboard.stats.total_budgeted_pkr) }}</strong>
+      </div>
+      <div class="summary-stat highlight">
+        <span>Estimated Meal Spend</span>
+        <strong class="tabular-nums">Rs. {{ "{:,}".format(dashboard.stats.total_estimated_pkr) }}</strong>
+      </div>
+      <div class="summary-stat savings">
+        <span>Total Budget Retained</span>
+        <strong class="tabular-nums">Rs. {{ "{:,}".format(dashboard.stats.total_saved_pkr) }}</strong>
+      </div>
+    </div>
+
+    <!-- Previous Recommendations & Budget History -->
+    <div style="margin-bottom:44px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h2 style="font-size:1.4rem; margin:0;">Previous Recommendations &amp; Budget History</h2>
+        <a href="/find-food" class="btn btn-secondary btn-sm">Plan Another Meal</a>
+      </div>
+
+      {% if dashboard.history %}
+      <div class="grid-2">
+        {% for plan in dashboard.history %}
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
+            <div>
+              <span class="badge badge-orange">{{ plan.students_count }} {{ 'Student' if plan.students_count == 1 else 'Students' }}</span>
+              <h3 style="margin-top:8px;">{{ plan.plan_title }}</h3>
+            </div>
+            <div style="text-align:right;">
+              <strong class="tabular-nums" style="color:var(--brand-orange-hover); font-size:1.15rem;">Rs. {{ "{:,}".format(plan.total_cost_pkr) }}</strong>
+              <div style="font-size:0.78rem; color:var(--success-text); font-weight:600;">Saved Rs. {{ "{:,}".format(plan.remaining_pkr) }} of Rs. {{ "{:,}".format(plan.budget_pkr) }}</div>
+            </div>
+          </div>
+
+          {% if plan.mood_prompt %}
+          <p style="font-size:0.85rem; font-style:italic; color:var(--brand-brown-muted); margin-bottom:12px;">"{{ plan.mood_prompt }}"</p>
+          {% endif %}
+
+          <div style="border-top:1px solid var(--border-subtle); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+            {% for item in plan['items'] %}
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem;">
+              <span>{{ item.quantity }}x {{ item.name }} <small style="color:var(--brand-brown-muted);">({{ item.cafe_name }})</small></span>
+              <span class="tabular-nums" style="font-weight:600;">Rs. {{ item.subtotal_pkr }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span style="font-size:0.78rem; color:var(--brand-brown-muted);">{{ plan.category_filter or 'All Categories' }}</span>
+            <a href="/find-food?budget={{ plan.budget_pkr }}&students={{ plan.students_count }}&category={{ (plan.category_filter or 'All')|urlencode }}&mood={{ (plan.mood_prompt or '')|urlencode }}" class="btn btn-secondary btn-sm">Re-run Plan</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h3>No Saved Recommendations Yet</h3>
+        <p style="color:var(--brand-brown-muted); margin-bottom:16px;">Every AI recommendation you run while signed in automatically appears here.</p>
+        <a href="/find-food" class="btn btn-primary btn-sm">Run Your First Recommendation</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Favourite Meals -->
+    <div style="margin-bottom:44px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h2 style="font-size:1.4rem; margin:0;">Favourite Meals ({{ dashboard.favorites|length }})</h2>
+        <a href="/menu" class="btn btn-secondary btn-sm">Browse Menu</a>
+      </div>
+
+      {% if dashboard.favorites %}
+      <div class="grid-3">
+        {% for item in dashboard.favorites %}
+        <article class="card card-hover food-card">
+          <div class="food-card-media">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+            <button type="button" class="fav-btn js-fav-btn active" data-item-id="{{ item.id }}" aria-label="Remove favourite">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <div class="food-card-body">
+            <div class="food-card-header">
+              <h3 style="margin:0; font-size:1.05rem;">{{ item.name }}</h3>
+              <span class="food-price tabular-nums">Rs. {{ item.price_pkr }}</span>
+            </div>
+            <div class="food-cafe-label">{{ item.cafe_name }} &bull; {{ item.serving_info }}</div>
+            <p class="food-desc">{{ item.description }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p style="margin:0 0 12px; color:var(--brand-brown-muted);">Tap the heart icon on any dish in the Menu Explorer or AI Recommender to save it here.</p>
+        <a href="/menu" class="btn btn-secondary btn-sm">Explore Menu</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Saved Cafes -->
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h2 style="font-size:1.4rem; margin:0;">Saved Cafes ({{ dashboard.saved_cafes|length }})</h2>
+        <a href="/cafes" class="btn btn-secondary btn-sm">Explore All Cafes</a>
+      </div>
+
+      {% if dashboard.saved_cafes %}
+      <div class="grid-3">
+        {% for cafe in dashboard.saved_cafes %}
+        <article class="card card-hover cafe-card">
+          <div class="cafe-card-media">
+            <img src="{{ cafe.image_url }}" alt="{{ cafe.name }}" loading="lazy" />
+          </div>
+          <div class="cafe-card-body">
+            <div class="cafe-meta-row">
+              <span>{{ cafe.location_hint }}</span>
+              <span>{{ cafe.price_range_label }}</span>
+            </div>
+            <h3>{{ cafe.name }}</h3>
+            <p>{{ cafe.description }}</p>
+            <div class="cafe-card-footer" style="margin-top:14px;">
+              <a href="/menu?cafe={{ cafe.slug }}" class="btn btn-primary btn-sm" style="flex:1;">Explore Menu</a>
+              <button type="button" class="btn btn-secondary btn-sm js-save-cafe" data-cafe-id="{{ cafe.id }}">Saved</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p style="margin:0 0 12px; color:var(--brand-brown-muted);">Save your go-to campus cafes for quick one-tap access.</p>
+        <a href="/cafes" class="btn btn-secondary btn-sm">Browse Cafes</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const budgetForm = document.getElementById('default-budget-form');
+  if (budgetForm) {
+    budgetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('dash-default-budget');
+      const val = parseInt(input.value, 10);
+      try {
+        const res = await fetch('/api/profile/budget', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ default_budget: val }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (window.showToast) window.showToast(data.error || 'Invalid budget.');
+          return;
+        }
+        if (window.showToast) window.showToast(data.message);
+      } catch {
+        if (window.showToast) window.showToast('Could not save default budget.');
+      }
+    });
+  }
+</script>
+{% endblock %}

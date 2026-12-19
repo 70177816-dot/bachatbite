@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Get In Touch</span>
+    <h1>Contact BachatBite</h1>
+    <p>Report menu price updates, suggest a campus food spot, or share feedback with our student product team.</p>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h2 style="font-size:1.3rem; margin-bottom:6px;">Send Us a Message</h2>
+        <p style="margin-bottom:20px; font-size:0.9rem;">All submissions are saved securely and reviewed by the student builders.</p>
+
+        <form id="contact-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="contact-name">Full Name</label>
+            <input type="text" id="contact-name" class="form-control" placeholder="e.g. Hamza Tariq" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-email">Email Address</label>
+            <input type="email" id="contact-email" class="form-control" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-topic">Topic</label>
+            <select id="contact-topic" class="form-control">
+              <option value="Menu Price Update">Menu Price Update</option>
+              <option value="New Campus Cafe Suggestion">New Campus Cafe Suggestion</option>
+              <option value="AI Recommendation Feedback">AI Recommendation Feedback</option>
+              <option value="Partnership / Demo Inquiry">Partnership / Demo Inquiry</option>
+              <option value="General Feedback">General Feedback</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-message">Message</label>
+            <textarea id="contact-message" class="form-control" placeholder="Tell us which cafe, dish, or feature you'd like to discuss..." required></textarea>
+          </div>
+          <div id="contact-feedback" style="display:none; margin-bottom:14px;"></div>
+          <button type="submit" class="btn btn-primary btn-lg" id="contact-submit-btn" style="width:100%;">Submit Message</button>
+        </form>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card" style="background:var(--brand-cream);">
+          <h3>Campus Ecosystem Focus</h3>
+          <p style="margin-bottom:10px;">BachatBite is tailored for students navigating daily meals across 8 campus cafes at the University of Lahore.</p>
+          <span class="badge badge-demo">Independent Student Project</span>
+        </div>
+        <div class="card">
+          <h3>Ways You Can Help</h3>
+          <ul style="margin:10px 0 0; padding-left:18px; color:var(--brand-brown-muted); font-size:0.92rem; display:flex; flex-direction:column; gap:8px;">
+            <li>Share updated counter prices when a cafe introduces new student deals.</li>
+            <li>Suggest vegetarian, high-protein, or dairy-free items to expand dietary coverage.</li>
+            <li>Tell us how accurate the AI group meal portions felt for your friend group.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('contact-submit-btn');
+    const feedback = document.getElementById('contact-feedback');
+    const payload = {
+      name: document.getElementById('contact-name').value.trim(),
+      email: document.getElementById('contact-email').value.trim(),
+      topic: document.getElementById('contact-topic').value,
+      message: document.getElementById('contact-message').value.trim(),
+    };
+    feedback.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        feedback.className = 'alert alert-error';
+        feedback.textContent = data.error || 'Could not send message.';
+        feedback.style.display = 'block';
+      } else {
+        feedback.className = 'alert alert-success';
+        feedback.textContent = data.message;
+        feedback.style.display = 'block';
+        e.target.reset();
+      }
+    } catch {
+      feedback.className = 'alert alert-error';
+      feedback.textContent = 'Network error. Please try again.';
+      feedback.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Message';
+    }
+  });
+</script>
+{% endblock %}

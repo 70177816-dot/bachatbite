@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">AI Campus Food &amp; Budget Optimizer</span>
+      <h1 class="hero-title">Eat What You Love.<br><span class="accent">Spend What You Can.</span></h1>
+      <p class="hero-subtitle">
+        Discover delicious meals across your campus, compare cafe prices, and let AI find the best food options within your budget.
+      </p>
+      <div class="hero-ctas">
+        <a href="/find-food" class="btn btn-primary btn-lg">
+          Find My Food
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+        <a href="/cafes" class="btn btn-secondary btn-lg">Explore Cafes</a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <strong class="tabular-nums">{{ stats.cafes }} Campus Cafes</strong>
+          <span>Across UOL dining spots</span>
+        </div>
+        <div class="metric-item">
+          <strong class="tabular-nums">{{ stats['items'] }}+ Menu Items</strong>
+          <span>Verified &amp; demo pricing</span>
+        </div>
+        <div class="metric-item">
+          <strong class="tabular-nums">From Rs. {{ stats.min_meal }}</strong>
+          <span>100% budget-safe AI picks</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-image-card">
+        <img src="/static/images/hero-campus-feast.webp" alt="Variety of fresh Pakistani campus meals including biryani, zinger burger, paratha roll, fries, and chai" />
+      </div>
+      <div class="hero-float-card">
+        <div class="hero-float-top">
+          <span class="hero-float-label">AI Group Plan Preview</span>
+          <span class="badge badge-success">Under Budget</span>
+        </div>
+        <p>4 Friends &bull; Rs. 1,200 Budget</p>
+        <div class="hero-float-progress" aria-hidden="true"><span></span></div>
+        <small class="tabular-nums">Suggested total: Rs. 1,140 &bull; Saved Rs. 60</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How BachatBite Works -->
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header centered">
+      <span class="eyebrow">Simple 4-Step Flow</span>
+      <h2 class="section-title">How BachatBite Works</h2>
+      <p class="section-subtitle">Go from craving and a strict pocket allowance to a tailored campus meal plan in seconds.</p>
+    </div>
+
+    <div class="grid-4">
+      <article class="card card-hover">
+        <div class="step-number">1</div>
+        <h3>Set Your Budget</h3>
+        <p>Enter how much you want to spend — whether it is Rs. 200 for yourself or Rs. 1,500 for your study group.</p>
+      </article>
+      <article class="card card-hover">
+        <div class="step-number">2</div>
+        <h3>Tell Us Your Preferences</h3>
+        <p>Choose your food mood, spice level, category, and dietary preferences in clicks or plain words.</p>
+      </article>
+      <article class="card card-hover">
+        <div class="step-number">3</div>
+        <h3>Let AI Find Your Meal</h3>
+        <p>Get intelligent recommendations matched from real campus cafe menus with clear cost breakdowns.</p>
+      </article>
+      <article class="card card-hover">
+        <div class="step-number">4</div>
+        <h3>Save More, Enjoy More</h3>
+        <p>Discover the best meals and cheaper alternatives without ever exceeding your budget.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Why BachatBite? -->
+<section class="section section-cream">
+  <div class="container">
+    <div class="section-header centered">
+      <span class="eyebrow">Built for Campus Life</span>
+      <h2 class="section-title">Why BachatBite?</h2>
+      <p class="section-subtitle">Designed around real university student routines, tight lunch breaks, and group hangouts.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card card-hover">
+        <div class="icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1l-3 5-3-5H8a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3V6a4 4 0 0 1 4-4z"/></svg>
+        </div>
+        <h3>Smart AI Recommendations</h3>
+        <p>Understands natural food moods like "spicy and filling" and explains why each dish fits your craving.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        </div>
+        <h3>Budget-Friendly Choices</h3>
+        <p>Hard budget protection ensures suggested combinations never cross your entered PKR limit.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h3>Multiple Campus Cafes</h3>
+        <p>Compare prices across Main Cafeteria, EE2 Basement, X2 Cafe, SOCA, FAHS, ULTH, Lavender, and Cafe Upstairs.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Individual &amp; Group Planning</h3>
+        <p>Automatically optimizes single portions or shareable platters for 2 to 20+ friends with per-head cost.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Campus Cafes -->
+<section class="section section-white">
+  <div class="container">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:34px;">
+      <div class="section-header" style="margin-bottom:0;">
+        <span class="eyebrow">Campus Dining Directory</span>
+        <h2 class="section-title">Featured Campus Cafes</h2>
+        <p class="section-subtitle">Explore menus and illustrative student prices across popular campus spots.</p>
+      </div>
+      <a href="/cafes" class="btn btn-secondary">View All 8 Cafes</a>
+    </div>
+
+    <div class="grid-2">
+      {% for cafe in featured_cafes %}
+      <article class="card card-hover cafe-card">
+        <div class="cafe-card-media">
+          <img src="{{ cafe.image_url }}" alt="{{ cafe.name }}" loading="lazy" />
+          <div class="cafe-card-top-badges">
+            <span class="badge badge-gold">{{ cafe.location_hint }}</span>
+            <span class="badge badge-demo">Demo Prices</span>
+          </div>
+        </div>
+        <div class="cafe-card-body">
+          <div class="cafe-meta-row">
+            <span>{{ cafe.item_count }} menu items &bull; {{ cafe.price_range_label }}</span>
+            <span class="cafe-rating-pill" title="Illustrative student rating">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {{ "%.1f"|format(cafe.rating_demo) }} &bull; {{ cafe.open_hours }}
+            </span>
+          </div>
+          <h3>{{ cafe.name }}</h3>
+          <p>{{ cafe.description }}</p>
+
+          <div class="cafe-tags">
+            {% for cat in cafe.categories %}
+            <span class="badge">{{ cat }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="cafe-card-footer">
+            <a href="/menu?cafe={{ cafe.slug }}" class="btn btn-primary btn-sm" style="flex:1;">Explore Menu</a>
+            <button type="button" class="btn btn-secondary btn-sm js-save-cafe" data-cafe-id="{{ cafe.id }}">
+              {{ 'Saved' if cafe.is_saved else 'Save Cafe' }}
+            </button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <span class="badge badge-gold" style="margin-bottom:12px;">Ready to eat smarter?</span>
+        <h2>Your next favourite meal is just a budget away.</h2>
+        <p>Try our AI meal planner right now — enter your budget in PKR and let BachatBite craft the smartest combo on campus.</p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; position:relative; z-index:1;">
+        <a href="/find-food" class="btn btn-primary btn-lg">Find My Food</a>
+        <a href="/menu" class="btn btn-secondary btn-lg">Browse Full Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

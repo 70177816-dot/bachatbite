@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Campus Dining Directory</span>
+    <h1>Explore Campus Cafes</h1>
+    <p>Browse all 8 configured campus cafes, view their categories, and compare illustrative student menu prices.</p>
+    <div style="margin-top:14px;">
+      <span class="badge badge-demo">Transparency Notice: Listed menus and PKR prices are illustrative demo data for student budgeting and are not official university listings.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:32px;">
+  <div class="container">
+    <div class="filter-bar" style="margin-bottom:24px;">
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
+        <div style="flex:1; min-width:240px;">
+          <input type="search" id="cafe-search" class="form-control" placeholder="Search campus cafes by name, block, or food (e.g. X2, biryani, EE2)..." aria-label="Search campus cafes" />
+        </div>
+        <div class="chip-group" id="cafe-category-chips">
+          <button type="button" class="chip-btn active js-cafe-cat" data-cat="All">All 8 Cafes</button>
+          {% for cat in categories %}
+          <button type="button" class="chip-btn js-cafe-cat" data-cat="{{ cat }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="cafes-grid">
+      {% for cafe in cafes %}
+      <article class="card card-hover cafe-card js-cafe-card"
+               data-name="{{ cafe.name|lower }}"
+               data-location="{{ cafe.location_hint|lower }}"
+               data-desc="{{ cafe.description|lower }}"
+               data-categories="{{ cafe.categories|join('|') }}">
+        <div class="cafe-card-media">
+          <img src="{{ cafe.image_url }}" alt="{{ cafe.name }}" loading="lazy" />
+          <div class="cafe-card-top-badges">
+            <span class="badge badge-gold">{{ cafe.location_hint }}</span>
+            <span class="badge badge-demo">Demo Data</span>
+          </div>
+        </div>
+        <div class="cafe-card-body">
+          <div class="cafe-meta-row">
+            <span>{{ cafe.item_count }} items &bull; {{ cafe.price_range_label }}</span>
+            <span class="cafe-rating-pill" title="Illustrative student rating">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {{ "%.1f"|format(cafe.rating_demo) }} &bull; {{ cafe.open_hours }}
+            </span>
+          </div>
+          <h3>{{ cafe.name }}</h3>
+          <p>{{ cafe.description }}</p>
+
+          <div class="cafe-tags">
+            {% for cat in cafe.categories %}
+            <span class="badge">{{ cat }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="cafe-preview-list">
+            {% for item in cafe.preview_items %}
+            <div class="cafe-preview-item">
+              <span>{{ item.name }}</span>
+              <span class="tabular-nums">Rs. {{ item.price_pkr }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="cafe-card-footer">
+            <a href="/menu?cafe={{ cafe.slug }}" class="btn btn-primary btn-sm" style="flex:1;">Explore Menu</a>
+            <button type="button" class="btn btn-secondary btn-sm js-save-cafe" data-cafe-id="{{ cafe.id }}">
+              {{ 'Saved' if cafe.is_saved else 'Save Cafe' }}
+            </button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div id="cafes-empty" class="empty-state" style="display:none; margin-top:20px;">
+      <h3>No Matching Cafes Found</h3>
+      <p style="color:var(--brand-brown-muted); margin-bottom:14px;">Try another keyword or clear the category filter.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="cafes-reset-btn">Show All 8 Cafes</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const searchEl = document.getElementById('cafe-search');
+    const chips = document.querySelectorAll('.js-cafe-cat');
+    const cards = document.querySelectorAll('.js-cafe-card');
+    const emptyEl = document.getElementById('cafes-empty');
+    const resetBtn = document.getElementById('cafes-reset-btn');
+    let activeCat = 'All';
+
+    function filterCafes() {
+      const q = (searchEl.value || '').trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const cats = card.dataset.categories || '';
+        const text = `${card.dataset.name} ${card.dataset.location} ${card.dataset.desc} ${cats.toLowerCase()}`;
+        const matchesCat = activeCat === 'All' || cats.split('|').includes(activeCat);
+        const matchesSearch = !q || text.includes(q);
+        const show = matchesCat && matchesSearch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      emptyEl.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCat = chip.dataset.cat;
+        filterCafes();
+      });
+    });
+    searchEl.addEventListener('input', filterCafes);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        searchEl.value = '';
+        activeCat = 'All';
+        chips.forEach((c) => c.classList.toggle('active', c.dataset.cat === 'All'));
+        filterCafes();
+      });
+    }
+  })();
+</script>
+{% endblock %}

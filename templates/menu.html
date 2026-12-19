@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;">
+      <div>
+        <span class="eyebrow">{{ active_cafe.location_hint if active_cafe else 'All 8 Campus Cafes' }}</span>
+        <h1>{{ active_cafe.name + ' Menu' if active_cafe else 'Campus Menu Explorer' }}</h1>
+        <p>{{ active_cafe.description if active_cafe else 'Search across campus cafes, filter by category, dietary label, or maximum PKR budget.' }}</p>
+      </div>
+      {% if active_cafe %}
+      <a href="/menu" class="btn btn-secondary btn-sm">View All Cafes</a>
+      {% endif %}
+    </div>
+    <div style="margin-top:14px;">
+      <span class="badge badge-demo">Demo Menu Notice: Prices and item availability shown here are illustrative demo data.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:32px;">
+  <div class="container">
+    <!-- Filter Toolbar -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div>
+          <label class="form-label" for="menu-search">Search Dishes or Cafes</label>
+          <input type="search" id="menu-search" class="form-control" value="{{ filters.q }}" placeholder="Search biryani, zinger, chai, wrap..." />
+        </div>
+        <div>
+          <label class="form-label" for="menu-cafe">Campus Cafe</label>
+          <select id="menu-cafe" class="form-control">
+            <option value="all">All Cafes</option>
+            {% for cafe in cafes %}
+            <option value="{{ cafe.slug }}" {{ 'selected' if filters.cafe == cafe.slug else '' }}>{{ cafe.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="menu-category">Category</label>
+          <select id="menu-category" class="form-control">
+            <option value="All">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if filters.category == cat else '' }}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="menu-dietary">Dietary Label</label>
+          <select id="menu-dietary" class="form-control">
+            <option value="All">Any</option>
+            {% for diet in dietary_options %}
+            <option value="{{ diet }}" {{ 'selected' if filters.dietary == diet else '' }}>{{ diet }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="menu-sort">Sort By</label>
+          <select id="menu-sort" class="form-control">
+            <option value="recommended" {{ 'selected' if filters.sort == 'recommended' else '' }}>Recommended</option>
+            <option value="price_asc" {{ 'selected' if filters.sort == 'price_asc' else '' }}>Price: Low to High</option>
+            <option value="price_desc" {{ 'selected' if filters.sort == 'price_desc' else '' }}>Price: High to Low</option>
+            <option value="filling" {{ 'selected' if filters.sort == 'filling' else '' }}>Most Filling</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chip-group" id="menu-quick-cats" style="margin-top:14px;">
+        <button type="button" class="chip-btn js-menu-cat-chip {{ 'active' if filters.category in ('All', '') else '' }}" data-cat="All">All Dishes</button>
+        {% for cat in categories %}
+        <button type="button" class="chip-btn js-menu-cat-chip {{ 'active' if filters.category == cat else '' }}" data-cat="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+        <div style="display:flex; align-items:center; gap:14px; flex:1; min-width:240px;">
+          <label class="form-label" for="menu-max-price" style="margin:0; white-space:nowrap;">Max Price: <strong id="max-price-label" class="tabular-nums">Rs. {{ filters.max_price }}</strong></label>
+          <input type="range" id="menu-max-price" min="70" max="600" step="10" value="{{ filters.max_price }}" style="flex:1; accent-color:var(--brand-orange);" />
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span id="menu-count-label" style="font-size:0.88rem; color:var(--brand-brown-muted); font-weight:600;">Showing {{ items|length }} items</span>
+          <button type="button" id="menu-reset-btn" class="btn btn-ghost btn-sm">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div id="menu-grid" class="grid-3">
+      {% for item in items %}
+      <article class="card card-hover food-card">
+        <div class="food-card-media">
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+          <button type="button" class="fav-btn js-fav-btn {{ 'active' if item.is_favorite else '' }}" data-item-id="{{ item.id }}" aria-label="Toggle favourite">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="{{ 'currentColor' if item.is_favorite else 'none' }}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-header">
+            <h3 style="margin:0; font-size:1.06rem;">{{ item.name }}</h3>
+            <span class="food-price tabular-nums">Rs. {{ item.price_pkr }}</span>
+          </div>
+          <div class="food-cafe-label">{{ item.cafe_name }} &bull; {{ item.serving_info }}</div>
+          <p class="food-desc">{{ item.description }}</p>
+          <div class="chip-group">
+            <span class="badge badge-orange">{{ item.category }}</span>
+            {% for tag in item.dietary_tags %}
+            <span class="badge">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div id="menu-empty-state" class="empty-state" style="display:{{ 'block' if items|length == 0 else 'none' }}; margin-top:20px;">
+      <h3>No Matching Meals Found</h3>
+      <p style="color:var(--brand-brown-muted); margin-bottom:16px;">Try increasing your maximum PKR price slider or clearing a category filter.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="menu-empty-reset">Reset All Filters</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/menu.js"></script>
+{% endblock %}

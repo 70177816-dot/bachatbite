@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Architecture &amp; Flow</span>
+    <h1>How BachatBite Works</h1>
+    <p>Behind the clean student interface sits a budget-constrained meal optimizer strictly grounded in real campus menu records.</p>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="grid-2">
+      <div class="card">
+        <div class="step-number">1</div>
+        <h3>Set Your Budget &amp; Group Size</h3>
+        <p>Start with your real spending limit in PKR — whether Rs. 200 between lectures or Rs. 1,500 for five friends. Our hard budget cap treats your number as an unbreakable ceiling.</p>
+      </div>
+      <div class="card">
+        <div class="step-number">2</div>
+        <h3>Share Your Mood &amp; Dietary Needs</h3>
+        <p>Pick preference tags like Spicy, Filling, Crispy, or Budget Saver, select dietary requirements (Halal, Vegetarian, High Protein, Low Spice), or write naturally in plain English.</p>
+      </div>
+      <div class="card">
+        <div class="step-number">3</div>
+        <h3>Constrained AI Menu Matching</h3>
+        <p>BachatBite parses your intent, scores available dishes across all 8 campus cafes, evaluates single-cafe convenience vs multi-cafe combos, and matches servings to your group size.</p>
+      </div>
+      <div class="card">
+        <div class="step-number">4</div>
+        <h3>Compare, Save &amp; Track History</h3>
+        <p>Inspect why each item was chosen, review a cheaper Budget-Saver alternative, save favourite meals, and track cumulative campus savings in your student dashboard.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:32px; background:var(--brand-cream); border-color:var(--brand-gold);">
+      <h2 style="font-size:1.35rem; margin-bottom:10px;">Zero-Hallucination Menu Guarantee</h2>
+      <p style="margin:0 0 14px;">
+        Unlike generic chatbots that invent dishes or guess prices, both our <strong>AI Food Recommender</strong> and <strong>BachatBite Assistant</strong> query our structured SQLite campus menu database directly. Every recommended item, cafe name, serving count, and PKR price comes strictly from stored records, and total estimated cost is verified to remain less than or equal to your entered budget.
+      </p>
+      <a href="/find-food" class="btn btn-primary">Try the AI Recommender Now</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

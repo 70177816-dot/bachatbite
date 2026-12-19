@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section" style="padding:56px 0 72px;">
+  <div class="container" style="max-width:480px;">
+    <div class="card" style="padding:32px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <img src="/static/images/logo.svg" alt="BachatBite" width="48" height="48" style="margin:0 auto 12px;" />
+        <h1 style="font-size:1.65rem;">{{ 'Welcome Back to BachatBite' if mode == 'signin' else 'Create Your Student Account' }}</h1>
+        <p style="font-size:0.9rem; color:var(--brand-brown-muted); margin:6px 0 0;">
+          {{ 'Sign in to view your saved meals, favourite cafes, and budget history.' if mode == 'signin' else 'Save favourite meals, track PKR spending history, and plan group lunches faster.' }}
+        </p>
+      </div>
+
+      <div style="display:flex; background:var(--brand-cream); padding:4px; border-radius:999px; margin-bottom:22px;">
+        <a href="/signin" style="flex:1; text-align:center; padding:8px 12px; border-radius:999px; font-weight:600; font-size:0.9rem; {{ 'background:var(--brand-white); color:var(--brand-brown); box-shadow:var(--shadow-xs);' if mode == 'signin' else 'color:var(--brand-brown-muted);' }}">Sign In</a>
+        <a href="/signup" style="flex:1; text-align:center; padding:8px 12px; border-radius:999px; font-weight:600; font-size:0.9rem; {{ 'background:var(--brand-white); color:var(--brand-brown); box-shadow:var(--shadow-xs);' if mode == 'signup' else 'color:var(--brand-brown-muted);' }}">Get Started</a>
+      </div>
+
+      <form id="auth-form" novalidate>
+        {% if mode == 'signup' %}
+        <div class="form-group">
+          <label class="form-label" for="auth-name">Full Name</label>
+          <input type="text" id="auth-name" class="form-control" placeholder="e.g. Ayesha Khan" required />
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label" for="auth-email">Email Address</label>
+          <input type="email" id="auth-email" class="form-control" placeholder="student@bachatbite.demo" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="{{ 'Enter your password' if mode == 'signin' else 'At least 6 characters' }}" required />
+        </div>
+
+        {% if mode == 'signup' %}
+        <div class="grid-2" style="gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="auth-dept">Department</label>
+            <input type="text" id="auth-dept" class="form-control" value="BS Computer Science" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="auth-budget">Default Budget (PKR)</label>
+            <input type="number" id="auth-budget" class="form-control" value="500" min="100" max="50000" />
+          </div>
+        </div>
+        {% endif %}
+
+        <div id="auth-error" class="alert alert-error" style="display:none;"></div>
+
+        <button type="submit" class="btn btn-primary btn-lg" id="auth-submit-btn" style="width:100%;">
+          {{ 'Sign In' if mode == 'signin' else 'Create Account' }}
+        </button>
+      </form>
+
+      {% if mode == 'signin' %}
+      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-subtle); text-align:center;">
+        <p style="font-size:0.82rem; color:var(--brand-brown-muted); margin:0 0 10px;">
+          Evaluating the platform? Use the pre-seeded demo student account:
+        </p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-fill" style="width:100%;">
+          Fill Demo Student Credentials
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const authMode = {{ mode | tojson }};
+  const nextUrl = {{ next_url | tojson }};
+
+  const demoBtn = document.getElementById('btn-demo-fill');
+  if (demoBtn) {
+    demoBtn.addEventListener('click', () => {
+      document.getElementById('auth-email').value = 'student@bachatbite.demo';
+      document.getElementById('auth-password').value = 'Bachat123!';
+      document.getElementById('auth-form').requestSubmit();
+    });
+  }
+
+  document.getElementById('auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('auth-error');
+    const btn = document.getElementById('auth-submit-btn');
+    errEl.style.display = 'none';
+
+    const payload = {
+      email: document.getElementById('auth-email').value.trim(),
+      password: document.getElementById('auth-password').value,
+    };
+    if (authMode === 'signup') {
+      payload.full_name = document.getElementById('auth-name').value.trim();
+      payload.department = document.getElementById('auth-dept').value.trim();
+      payload.default_budget = parseInt(document.getElementById('auth-budget').value || '500', 10);
+    }
+
+    btn.disabled = true;
+    btn.textContent = authMode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+    try {
+      const endpoint = authMode === 'signin' ? '/api/auth/signin' : '/api/auth/signup';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Authentication failed.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = authMode === 'signin' ? 'Sign In' : 'Create Account';
+        return;
+      }
+      window.location.href = nextUrl || '/dashboard';
+    } catch {
+      errEl.textContent = 'Network error. Please try again.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = authMode === 'signin' ? 'Sign In' : 'Create Account';
+    }
+  });
+</script>
+{% endblock %}

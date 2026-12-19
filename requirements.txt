@@ -1,0 +1,8 @@
+starlette>=0.40.0
+uvicorn>=0.30.0
+Jinja2>=3.1.0
+itsdangerous>=2.2.0
+python-multipart>=0.0.9
+pillow>=10.0.0
+requests>=2.31.0
+pg8000>=1.31.0
