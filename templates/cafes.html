@@ -5,7 +5,7 @@
   <div class="container">
     <span class="eyebrow">Campus Dining Directory</span>
     <h1>Explore Campus Cafes</h1>
-    <p>Browse all 8 configured campus cafes, view their categories, and compare illustrative student menu prices.</p>
+    <p>Browse all {{ cafes|length }} configured University of Lahore campus cafes &amp; outlets, view their categories, and compare illustrative student menu prices.</p>
     <div style="margin-top:14px;">
       <span class="badge badge-demo">Transparency Notice: Listed menus and PKR prices are illustrative demo data for student budgeting and are not official university listings.</span>
     </div>
@@ -20,7 +20,7 @@
           <input type="search" id="cafe-search" class="form-control" placeholder="Search campus cafes by name, block, or food (e.g. X2, biryani, EE2)..." aria-label="Search campus cafes" />
         </div>
         <div class="chip-group" id="cafe-category-chips">
-          <button type="button" class="chip-btn active js-cafe-cat" data-cat="All">All 8 Cafes</button>
+          <button type="button" class="chip-btn active js-cafe-cat" data-cat="All">All {{ cafes|length }} Cafes</button>
           {% for cat in categories %}
           <button type="button" class="chip-btn js-cafe-cat" data-cat="{{ cat }}">{{ cat }}</button>
           {% endfor %}
@@ -45,10 +45,7 @@
         <div class="cafe-card-body">
           <div class="cafe-meta-row">
             <span>{{ cafe.item_count }} items &bull; {{ cafe.price_range_label }}</span>
-            <span class="cafe-rating-pill" title="Illustrative student rating">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              {{ "%.1f"|format(cafe.rating_demo) }} &bull; {{ cafe.open_hours }}
-            </span>
+            <span>{{ cafe.open_hours }}</span>
           </div>
           <h3>{{ cafe.name }}</h3>
           <p>{{ cafe.description }}</p>

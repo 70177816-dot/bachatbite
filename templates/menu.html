@@ -5,7 +5,7 @@
   <div class="container">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;">
       <div>
-        <span class="eyebrow">{{ active_cafe.location_hint if active_cafe else 'All 8 Campus Cafes' }}</span>
+        <span class="eyebrow">{{ active_cafe.location_hint if active_cafe else 'All Campus Cafes' }}</span>
         <h1>{{ active_cafe.name + ' Menu' if active_cafe else 'Campus Menu Explorer' }}</h1>
         <p>{{ active_cafe.description if active_cafe else 'Search across campus cafes, filter by category, dietary label, or maximum PKR budget.' }}</p>
       </div>

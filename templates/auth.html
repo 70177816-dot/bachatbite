@@ -1,15 +1,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section" style="padding:56px 0 72px;">
+<section class="page-hero" style="padding:36px 0 28px;">
+  <div class="container" style="text-align:center;">
+    <span class="eyebrow">Student Account</span>
+    <h1 style="font-size:clamp(1.65rem, 2.8vw, 2.2rem);">{{ 'Welcome Back to BachatBite' if mode == 'signin' else 'Create Your Student Account' }}</h1>
+    <p style="margin:8px auto 0;">
+      {{ 'Sign in to view your saved meals, favourite cafes, and budget history.' if mode == 'signin' else 'Save favourite meals, track PKR spending history, and plan group lunches faster.' }}
+    </p>
+  </div>
+</section>
+
+<section class="section" style="padding:40px 0 72px;">
   <div class="container" style="max-width:480px;">
-    <div class="card" style="padding:32px;">
-      <div style="text-align:center; margin-bottom:24px;">
-        <img src="/static/images/logo.svg" alt="BachatBite" width="48" height="48" style="margin:0 auto 12px;" />
-        <h1 style="font-size:1.65rem;">{{ 'Welcome Back to BachatBite' if mode == 'signin' else 'Create Your Student Account' }}</h1>
-        <p style="font-size:0.9rem; color:var(--brand-brown-muted); margin:6px 0 0;">
-          {{ 'Sign in to view your saved meals, favourite cafes, and budget history.' if mode == 'signin' else 'Save favourite meals, track PKR spending history, and plan group lunches faster.' }}
-        </p>
+    <div class="card" style="padding:32px; box-shadow:var(--shadow-md);">
+      <div style="text-align:center; margin-bottom:20px;">
+        <img src="/static/images/logo.svg" alt="BachatBite" width="44" height="44" style="margin:0 auto;" />
       </div>
 
       <div style="display:flex; background:var(--brand-cream); padding:4px; border-radius:999px; margin-bottom:22px;">

@@ -136,7 +136,7 @@
         <h2 class="section-title">Featured Campus Cafes</h2>
         <p class="section-subtitle">Explore menus and illustrative student prices across popular campus spots.</p>
       </div>
-      <a href="/cafes" class="btn btn-secondary">View All 8 Cafes</a>
+      <a href="/cafes" class="btn btn-secondary">View All Cafes</a>
     </div>
 
     <div class="grid-2">
@@ -152,10 +152,7 @@
         <div class="cafe-card-body">
           <div class="cafe-meta-row">
             <span>{{ cafe.item_count }} menu items &bull; {{ cafe.price_range_label }}</span>
-            <span class="cafe-rating-pill" title="Illustrative student rating">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              {{ "%.1f"|format(cafe.rating_demo) }} &bull; {{ cafe.open_hours }}
-            </span>
+            <span>{{ cafe.open_hours }}</span>
           </div>
           <h3>{{ cafe.name }}</h3>
           <p>{{ cafe.description }}</p>
