@@ -1,3 +1,4 @@
+import datetime
 import hashlib
 import json
 import os
@@ -27,8 +28,12 @@ class _DictRow(dict):
     """Row supporting both dict['col'] and index row[0] access like sqlite3.Row."""
 
     def __init__(self, columns: list[str], values: tuple):
-        super().__init__(zip(columns, values))
-        self._values = tuple(values)
+        norm = [
+            v.isoformat(sep=" ", timespec="seconds") if isinstance(v, (datetime.datetime, datetime.date)) else v
+            for v in values
+        ]
+        super().__init__(zip(columns, norm))
+        self._values = tuple(norm)
 
     def __getitem__(self, key):
         if isinstance(key, int):
@@ -354,6 +359,13 @@ def ensure_extra_cafes() -> None:
 
 def sync_media_urls() -> None:
     """Keep cafe and menu item image URLs synchronized with optimized assets."""
+    with db_session() as conn:
+        sample = conn.execute(
+            "SELECT image_url FROM menu_items WHERE name = ?", ("Special Chicken Biryani",)
+        ).fetchone()
+        if sample and sample["image_url"] == "/static/images/food-biryani.webp":
+            return
+
     cafe_images = {
         "main-cafeteria": "/static/images/cafe-modern-campus.webp",
         "ee2-basement-cafe": "/static/images/cafe-basement-lounge.webp",
